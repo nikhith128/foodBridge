@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Globe, LogOut, Mail, MapPin, MessagesSquare, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -25,18 +26,13 @@ import { cn } from '../utils/cn.js';
 
 // --- Small pieces -----------------------------------------------------------
 
-// The active nav item, from the landing screen: bold primary text with a short
-// underline bar. The underline is a pseudo-element so it does not shift layout.
-const ACTIVE_NAV_CLASS =
-  "font-label-md text-label-md text-primary after:absolute after:-bottom-1 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-primary after:content-['']";
-
-function HeaderNavItem({ item }) {
+function HeaderNavItem({ item, reducedMotion }) {
   if (!item.built) {
     return (
       <span
         aria-disabled="true"
         title="Coming soon"
-        className="cursor-not-allowed font-body-md text-body-md text-on-surface-variant/50"
+        className="liquid-glass-nav-item cursor-not-allowed rounded-full font-medium opacity-50"
       >
         {item.label}
       </span>
@@ -49,13 +45,29 @@ function HeaderNavItem({ item }) {
       end={item.end}
       className={({ isActive }) =>
         cn(
-          'relative rounded-lg font-body-md text-body-md transition-colors',
+          'liquid-glass-nav-item relative inline-flex items-center justify-center rounded-full transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40',
-          isActive ? ACTIVE_NAV_CLASS : 'text-on-surface-variant hover:text-on-surface'
+          isActive ? 'font-semibold' : 'font-medium'
         )
       }
     >
-      {item.label}
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <motion.span
+              layoutId="public-nav-glass-pill"
+              aria-hidden="true"
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }
+              }
+              className="liquid-glass-active-pill absolute inset-0 rounded-full"
+            />
+          )}
+          <span className="relative z-10">{item.label}</span>
+        </>
+      )}
     </NavLink>
   );
 }
@@ -133,7 +145,7 @@ function AccountMenu({ user, logout }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Account menu"
-        className="flex items-center gap-space-xs rounded-full p-1 pl-space-xs transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40"
+        className="flex items-center gap-space-xs rounded-full p-1 pl-space-xs transition-colors hover:bg-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-label-sm font-bold text-on-primary">
           {initialsOf(user?.name)}
@@ -145,7 +157,7 @@ function AccountMenu({ user, logout }) {
         <div
           role="menu"
           aria-label="Account"
-          className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl bg-surface-container-lowest p-2 shadow-overlay ring-1 ring-outline-variant"
+          className="liquid-glass-popover absolute right-0 top-full z-50 mt-3 w-64 rounded-2xl p-2"
         >
           <div className="flex items-center gap-3 rounded-xl px-3 py-2">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-title-md font-bold text-on-primary">
@@ -199,32 +211,50 @@ const SOCIALS = [
 export default function PublicLayout() {
   const { pathname } = useLocation();
   const { user, status, isAuthenticated, logout } = useAuth();
+  const reducedMotion = useReducedMotion();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
-      <header className="fixed inset-x-0 top-0 z-50 bg-surface/80 shadow-header backdrop-blur-xl">
-        <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-space-md px-margin">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-gutter-mobile pt-3 md:px-margin md:pt-4">
+        <div
+          data-scrolled={scrolled ? 'true' : 'false'}
+          className="liquid-glass-nav pointer-events-auto mx-auto flex h-[56px] w-full max-w-[1176px] items-center justify-between gap-4 py-2 pl-4 pr-2.5 shadow-header md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:pl-5 md:pr-2.5"
+        >
           <Link
             to="/"
-            className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40"
+            className="relative z-10 shrink-0 justify-self-start rounded-full px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40"
           >
-            <Logo />
+            <Logo
+              className="liquid-glass-logo"
+              wordmarkClassName="liquid-glass-wordmark"
+            />
             <span className="sr-only">FoodBridge AI — home</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-space-lg md:flex">
+          <nav
+            aria-label="Main"
+            className="liquid-glass-track relative z-10 hidden items-center justify-self-center rounded-full md:flex"
+          >
             {PUBLIC_NAV.map((item) => (
-              <HeaderNavItem key={item.key} item={item} />
+              <HeaderNavItem key={item.key} item={item} reducedMotion={reducedMotion} />
             ))}
           </nav>
 
-          <div className="flex items-center gap-space-sm">
+          <div className="relative z-10 flex shrink-0 items-center gap-2 justify-self-end md:gap-2">
             {status === AUTH_STATUS.BOOTING ? (
               // Resolving the stored token. Reserve the avatar's footprint so
               // the header does not jump when the session lands.
               <span
                 aria-hidden="true"
-                className="h-8 w-8 animate-pulse rounded-full bg-surface-container-high motion-reduce:animate-none"
+                className="h-8 w-8 animate-pulse rounded-full bg-white/50 motion-reduce:animate-none"
               />
             ) : isAuthenticated ? (
               <AccountMenu user={user} logout={logout} />
@@ -233,7 +263,7 @@ export default function PublicLayout() {
                 {pathname !== '/login' && (
                   <Link
                     to="/login"
-                    className="inline-flex items-center justify-center rounded-lg px-space-md py-space-sm font-label-md text-label-md text-primary transition-colors hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40"
+                    className="liquid-glass-login inline-flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40"
                   >
                     Login
                   </Link>
@@ -241,7 +271,7 @@ export default function PublicLayout() {
                 {pathname !== '/register' && (
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center rounded-xl bg-primary px-space-md py-space-sm font-label-md text-label-md text-on-primary shadow-button-soft transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                    className="liquid-glass-cta inline-flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   >
                     Register
                   </Link>
@@ -252,7 +282,7 @@ export default function PublicLayout() {
         </div>
       </header>
 
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[80px] md:pt-[92px]">
         <Outlet />
       </main>
 
