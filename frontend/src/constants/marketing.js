@@ -32,7 +32,6 @@ import {
 // --- Hero ---------------------------------------------------------------
 
 export const HOME_HERO = {
-  pill: 'AI-Powered Food Rescue Platform',
   headline: 'Together, We Can End Food Waste.',
   headlineAccent: 'Turning Surplus Food Into Hope.',
   body: 'Every day, nutritious food goes to waste while local communities need it. FoodBridge AI connects commercial food donors with vetted nearby NGOs in real time, routing fresh surplus straight to the table.',

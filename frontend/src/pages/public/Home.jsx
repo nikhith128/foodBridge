@@ -66,14 +66,6 @@ function Hero() {
     <Section className="pt-8 pb-space-xl md:pt-14">
       <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-2 lg:items-center lg:gap-space-xl">
         <div className="flex flex-col gap-space-lg">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-surface-container-high px-3.5 py-1.5 text-primary shadow-sm">
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 animate-pulse-soft rounded-full bg-secondary motion-reduce:animate-none"
-            />
-            <span className="font-label-sm text-label-sm uppercase tracking-wider">{HOME_HERO.pill}</span>
-          </span>
-
           <div className="flex flex-col gap-space-lg">
             <motion.h1 {...rise(0)} className="font-display text-display-mobile font-extrabold tracking-tight text-primary sm:text-headline-lg lg:text-display">
               {HOME_HERO.headline}
@@ -128,15 +120,6 @@ function Hero() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,40,20,0.65)_0%,transparent_50%)]"
             />
-            <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-center justify-between gap-2 text-on-primary">
-              <span className="rounded-full bg-primary/80 px-3 py-1 font-label-sm text-label-sm tracking-wide backdrop-blur-md">
-                Harvest Hope Crate No. 408
-              </span>
-              <span className="flex items-center gap-1 font-label-sm text-label-sm font-semibold">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-secondary-container" />
-                Live Dispatch
-              </span>
-            </div>
           </div>
 
           <div className="relative z-10 flex flex-col gap-space-sm bg-surface-container-lowest/90 p-space-md backdrop-blur-md">
